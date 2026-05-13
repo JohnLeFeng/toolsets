@@ -198,6 +198,6 @@ cmake --build . --config Release -j 8
 
 # Run cmake install
 Set-Location ..
-$pkgName = 'ov_genai_pkg_' + $Branch
+$pkgName = '..\ov_genai_pkg_' + $Branch
 $installDir = Join-Path (Get-Location) $pkgName
 cmake --install $buildDir --prefix $installDir
