@@ -121,6 +121,7 @@ if (-not $setupVars) {
     Write-Error "setupvars.ps1 not found inside $extractDir"
     exit 1
 }
+
 Write-Host "`nSetting up OpenVINO environment: $($setupVars.FullName)"
 & $setupVars.FullName
 
@@ -196,8 +197,25 @@ cmake -D ENABLE_PYTHON=ON ..
 # Run the build
 cmake --build . --config Release -j 8
 
+# -----------------------------------------------------------------------
+# 10. Prepare package
+# -----------------------------------------------------------------------
 # Run cmake install
 Set-Location ..
 $pkgName = '..\ov_genai_pkg_' + $Branch
 $installDir = Join-Path (Get-Location) $pkgName
 cmake --install $buildDir --prefix $installDir
+
+# -----------------------------------------------------------------------
+# 11. Copy setupvars into the installed package
+# -----------------------------------------------------------------------
+foreach ($setupFile in @('setupvars.ps1', 'setupvars.bat')) {
+    $src = Get-ChildItem -Path $extractDir -Recurse -Filter $setupFile -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($src) {
+        $dest = Join-Path $installDir $setupFile
+        Copy-Item -Path $src.FullName -Destination $dest -Force
+        Write-Host "Copied $setupFile -> $dest"
+    } else {
+        Write-Host "Warning: $setupFile not found in $extractDir"
+    }
+}
